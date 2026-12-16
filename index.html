@@ -76,6 +76,28 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .note{flex:1 1 260px;font:16px/1.45 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 12px;min-height:44px;resize:vertical}
 .note:focus{outline:2px solid var(--red);border-color:transparent}
 .empty{padding:40px 0;color:var(--soft)}
+.sel{background:var(--panel);border-top:1px solid var(--rule)}
+.selgrid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.selgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sh{font:600 24px/1.15 Spectral,Georgia,serif;margin:0 0 12px}
+.hint{color:var(--soft);margin:0 0 14px;font-size:15px}
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sum li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.sum svg{width:40px;height:auto;color:var(--red)}
+.sum b{font-weight:600}
+.sum .n{color:var(--red);font-weight:600;margin-right:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.fields label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--soft)}
+.fields span{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.fields input,.fields select{font:16px "Source Sans 3",sans-serif;width:100%;max-width:7.5em;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.fields input:focus,.fields select:focus{outline:2px solid var(--red);border-color:transparent}
+.prev{margin-top:16px;border:1px solid var(--rule);border-radius:8px;padding:12px;overflow:auto;max-height:260px;background:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.prev canvas{display:block;max-width:100%;height:auto;margin:0 auto}
+.info{font-size:14px;color:var(--soft);margin:10px 0 0}
+.info.err{color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.star.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dlink{color:var(--red);font-weight:600}
 footer{color:var(--soft);font-size:14px}
 footer p{max-width:60em;margin:0 0 8px}
 @media(max-width:600px){.hx{grid-template-columns:minmax(0,64px) minmax(0,1fr);gap:14px}.zh{font-size:20px}.tri{font-size:12px}}
@@ -92,6 +114,35 @@ footer p{max-width:60em;margin:0 0 8px}
       <div class="legend"><span><b>Linien</b> von unten nach oben gelesen</span><span><b>━━━</b> Yang, fest</span><span><b>━ ━</b> Yin, nachgiebig</span></div>
     </div>
     <div class="board" id="board" aria-label="Tafel aller 64 Hexagramme"></div>
+  </div>
+</section>
+
+<section class="band sel" id="auswahl">
+  <div class="wrap selgrid">
+    <div>
+      <h2 class="sh">Deine Abfolge</h2>
+      <ol class="sum" id="sum"></ol>
+      <p class="hint" id="sumEmpty" hidden>Noch nichts markiert. Markiere Hexagramme in der Liste, dann erscheint hier ihre Geschichte in je einem Satz.</p>
+    </div>
+    <form class="exp" id="exp">
+      <h2 class="sh">Als PNG exportieren</h2>
+      <p class="hint">Schwarz auf transparent oder weiß, in echter Druckgröße. Maße in Zentimetern, gilt für jedes einzelne Hexagramm.</p>
+      <div class="fields">
+        <label>Breite <span><input id="w" type="number" step="0.1" min="0.3" value="3"> cm</span></label>
+        <label>Höhe <span><input id="h" type="number" step="0.1" min="0.3" value="3"> cm</span></label>
+        <label>Abstand horizontal <span><input id="gx" type="number" step="0.1" min="0" value="1"> cm</span></label>
+        <label>Abstand vertikal <span><input id="gy" type="number" step="0.1" min="0" value="1"> cm</span></label>
+        <label>Pro Reihe <span><input id="per" type="number" step="1" min="1" value="5"></span></label>
+        <label>Linienabstand <span><input id="lg" type="number" step="0.05" min="0" value="0.25"> cm</span></label>
+        <label>Yin-Lücke <span><input id="yb" type="number" step="0.05" min="0" value="0.4"> cm</span></label>
+        <label>Rand <span><input id="mg" type="number" step="0.1" min="0" value="0.5"> cm</span></label>
+        <label>Auflösung <span><select id="dpi"><option>150</option><option selected>300</option><option>600</option></select> dpi</span></label>
+        <label>Hintergrund <span><select id="bgc"><option value="t" selected>transparent</option><option value="w">weiß</option></select></span></label>
+      </div>
+      <div class="prev"><canvas id="cv"></canvas></div>
+      <p class="info" id="info"></p>
+      <div class="acts"><button class="star go" type="submit" id="dl">PNG erstellen</button><a id="lnk" class="dlink" hidden>PNG herunterladen</a></div>
+    </form>
   </div>
 </section>
 
@@ -189,6 +240,42 @@ let st={stars:[],notes:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.stars))st={stars:s.stars,notes:s.notes||{}}}catch(e){}
 if(!st.stars.length&&!Object.keys(st.notes).length)st.stars=[1,37,23,24];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const S=["","Reine, starke Schaffenskraft, die Dinge in Bewegung setzt.","Hingabe und Offenheit, die Dinge wachsen lassen.","Chaos am Beginn, aus dem Neues entsteht.","Unerfahrenheit, die durch Lernen klarer wird.","Geduldig ausharren, bis die Zeit reif ist.","Konflikt, bei dem Nachgeben klüger ist als Durchsetzen.","Disziplin und Führung, die eine Gruppe zusammenhalten.","Gemeinschaft und Zugehörigkeit finden.","Eine große Kraft, sanft gebremst von etwas Kleinem.","Mit Umsicht auch gefährliche Situationen meistern.","Himmel und Erde im Einklang, eine Zeit des Gedeihens.","Stillstand, in dem man sich treu bleiben muss.","Verbundenheit mit Gleichgesinnten über Grenzen hinweg.","Fülle und Erfolg, die Verantwortung bringen.","Wahre Größe zeigt sich im Zurücknehmen.","Freude und Schwung, die andere mitreißen.","Sich anpassen und dem Richtigen folgen.","Altlasten aufräumen und Verfallenes erneuern.","Etwas Gutes kommt näher, eine Zeit des Aufschwungs.","Innehalten, beobachten und den Überblick gewinnen.","Ein Hindernis entschlossen durchbeißen.","Schönheit und Form, die den Inhalt schmücken.","Das Alte zerfällt, man lässt es geschehen.","Der Wendepunkt, an dem das Licht zurückkehrt.","Absichtslos und aufrichtig handeln.","Kräfte sammeln und halten, bis sie gebraucht werden.","Darauf achten, was man sich und anderen zuführt.","Eine Last, die fast zu schwer wird und Mut verlangt.","Gefahr, die man wie Wasser durchfließt, ohne sich zu verlieren.","Klarheit und Licht, das an etwas Halt findet.","Gegenseitige Anziehung, der Beginn einer Liebe.","Beständigkeit, die Beziehungen trägt.","Sich zur rechten Zeit würdevoll zurückziehen.","Große Kraft, die Maß und Rechtschaffenheit braucht.","Rascher Aufstieg, wie die Sonne über der Erde.","In dunklen Zeiten das innere Licht bewahren.","Familie, Zuhause und der Anker im Leben.","Entfremdung, in der man trotzdem kleine Gemeinsamkeiten findet.","Ein Hindernis, das zur Besinnung zwingt.","Die Spannung löst sich, man kann aufatmen.","Verzicht, der am Ende bereichert.","Eine Zeit des Gewinns, die man nutzen sollte.","Entschlossenheit, die einen Missstand beendet.","Eine unerwartete Begegnung, die Vorsicht verlangt.","Menschen kommen um eine gemeinsame Mitte zusammen.","Stetiges Wachsen, wie ein Baum, der aus der Erde steigt.","Erschöpfung und Enge, in der man innerlich stark bleibt.","Die unerschöpfliche Quelle, aus der alle schöpfen.","Radikale Erneuerung, wie eine Häutung.","Verwandlung und Nahrung, das Gefäß für Höheres.","Ein Donnerschlag, der erschreckt und dann wachrüttelt.","Ruhe wie ein Berg, Innehalten im richtigen Moment.","Langsames, organisches Fortschreiten Schritt für Schritt.","Eine Verbindung, in der man seinen Platz erst finden muss.","Ein Höhepunkt, den man genießt, ohne an ihm zu klammern.","Unterwegs sein, fremd, aufmerksam und bescheiden.","Der Wind, der durch Beharrlichkeit überall eindringt.","Freude und Austausch, die verbinden.","Verhärtetes löst sich, wie Eis, das schmilzt.","Gesunde Grenzen, die Freiheit erst möglich machen.","Aufrichtigkeit, die selbst Unzugängliche erreicht.","In kleinen Dingen sorgfältig und bescheiden bleiben.","Alles ist an seinem Platz, doch Wachsamkeit bleibt nötig.","Der Übergang ist fast geschafft, das Neue liegt offen vor einem."];
+const sumEl=document.getElementById("sum"),sumEmpty=document.getElementById("sumEmpty");
+const cv=document.getElementById("cv"),info=document.getElementById("info"),lnk=document.getElementById("lnk"),exp=document.getElementById("exp");
+const F=["w","h","gx","gy","per","lg","yb","mg","dpi","bgc"];
+try{const p=JSON.parse(localStorage.getItem(KEY+"exp")||"null");if(p)F.forEach(k=>{if(p[k]!=null)document.getElementById(k).value=p[k]})}catch(e){}
+const val=k=>{const v=parseFloat(document.getElementById(k).value);return isFinite(v)?v:0};
+const layout=()=>{const dpi=val("dpi"),px=c=>c/2.54*dpi,n=st.stars.length,per=Math.max(1,Math.round(val("per"))),cols=Math.min(per,Math.max(n,1)),rows=Math.max(1,Math.ceil(n/per));
+  const w=val("w"),h=val("h"),gx=val("gx"),gy=val("gy"),lg=val("lg"),yb=val("yb"),mg=val("mg"),t=(h-5*lg)/6;
+  const W=2*mg+cols*w+(cols-1)*gx,Hh=2*mg+rows*h+(rows-1)*gy;
+  let err="";if(t<=0)err="Linienabstand zu groß für diese Höhe: die Linien hätten keine Dicke.";else if(yb>=w)err="Die Yin-Lücke ist breiter als das Hexagramm.";else if(w<=0||h<=0)err="Breite und Höhe müssen größer als 0 sein.";
+  return {dpi,px,cols,rows,w,h,gx,gy,lg,yb,mg,t,W,Hh,err,n}};
+const draw=(c,L,scale)=>{const k=scale,pw=Math.max(1,Math.round(L.px(L.W)*k)),ph=Math.max(1,Math.round(L.px(L.Hh)*k));c.width=pw;c.height=ph;const x=c.getContext("2d");x.clearRect(0,0,pw,ph);
+  if(document.getElementById("bgc").value==="w"){x.fillStyle="#fff";x.fillRect(0,0,pw,ph)}
+  x.fillStyle="#000";const P=v=>L.px(v)*k;
+  st.stars.forEach((n,i)=>{const r=Math.floor(i/L.cols),col=i%L.cols,ox=L.mg+col*(L.w+L.gx),oy=L.mg+r*(L.h+L.gy),ln=lines(H[n-1]);
+    for(let j=0;j<6;j++){const y=oy+(5-j)*(L.t+L.lg);const y0=Math.round(P(y)),y1=Math.round(P(y+L.t));
+      if(ln[j])x.fillRect(Math.round(P(ox)),y0,Math.round(P(ox+L.w))-Math.round(P(ox)),y1-y0);
+      else{const hw=(L.w-L.yb)/2;x.fillRect(Math.round(P(ox)),y0,Math.round(P(ox+hw))-Math.round(P(ox)),y1-y0);x.fillRect(Math.round(P(ox+hw+L.yb)),y0,Math.round(P(ox+L.w))-Math.round(P(ox+hw+L.yb)),y1-y0)}}})};
+const fmt=v=>(Math.round(v*100)/100).toLocaleString("de-CH");
+const preview=()=>{const L=layout();lnk.hidden=true;
+  if(!L.n){info.textContent="Markiere zuerst Hexagramme, dann erscheint hier die Vorschau.";info.className="info";cv.width=cv.height=0;document.getElementById("dl").disabled=true;return}
+  document.getElementById("dl").disabled=!!L.err;
+  if(L.err){info.textContent=L.err;info.className="info err";return}
+  const full=L.px(L.W);draw(cv,L,Math.min(1,560/full));
+  info.className="info";info.textContent=`${L.n} Hexagramme in ${L.rows} ${L.rows>1?"Reihen":"Reihe"} · Gesamtgröße ${fmt(L.W)} × ${fmt(L.Hh)} cm · ${Math.round(L.px(L.W))} × ${Math.round(L.px(L.Hh))} px bei ${L.dpi} dpi · Liniendicke ${fmt(L.t)} cm`;
+  try{const o={};F.forEach(k=>o[k]=document.getElementById(k).value);localStorage.setItem(KEY+"exp",JSON.stringify(o))}catch(e){}};
+// PNG mit pHYs-Chunk, damit Druckprogramme die echte Größe kennen
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xffffffff;for(const v of b)c=crcT[(c^v)&255]^(c>>>8);return (c^0xffffffff)>>>0};
+const withDpi=(buf,dpi)=>{const a=new Uint8Array(buf),ppm=Math.round(dpi/0.0254),ch=new Uint8Array(21),dv=new DataView(ch.buffer);dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,crc(ch.subarray(4,17)));
+  const out=new Uint8Array(a.length+21);out.set(a.subarray(0,33));out.set(ch,33);out.set(a.subarray(33),54);return out};
+exp.addEventListener("input",preview);exp.addEventListener("change",preview);
+exp.addEventListener("submit",e=>{e.preventDefault();const L=layout();if(!L.n||L.err)return;const c=document.createElement("canvas");draw(c,L,1);
+  c.toBlob(async b=>{if(!b){info.textContent="Das Bild ist zu groß für den Browser. Versuch eine kleinere Auflösung.";info.className="info err";return}
+    const out=withDpi(await b.arrayBuffer(),L.dpi),url=URL.createObjectURL(new Blob([out],{type:"image/png"}));
+    if(lnk.href)URL.revokeObjectURL(lnk.href);lnk.href=url;lnk.download=`hexagramme-${st.stars.join("-")}-${fmt(L.W).replace(",",".")}x${fmt(L.Hh).replace(",",".")}cm-${L.dpi}dpi.png`;lnk.hidden=false;lnk.click()},"image/png")});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lines=h=>[...T[h[5]].l,...T[h[4]].l];
 const svg=h=>{const L=lines(h);let r="";for(let i=0;i<6;i++){const y=(5-i)*12;r+=L[i]?`<rect x="0" y="${y}" width="60" height="7.5" fill="currentColor"/>`:`<rect x="0" y="${y}" width="26" height="7.5" fill="currentColor"/><rect x="34" y="${y}" width="26" height="7.5" fill="currentColor"/>`}return `<svg viewBox="0 0 60 67.5" aria-hidden="true">${r}</svg>`};
@@ -211,6 +298,9 @@ const render=()=>{
   list.querySelectorAll(".star").forEach(b=>{const o=isOn(+b.dataset.n);b.setAttribute("aria-pressed",o);b.textContent=o?"Markiert":"Markieren"});
   seq.innerHTML=st.stars.length?st.stars.map((n,i)=>(i?`<span aria-hidden="true" style="color:var(--soft);align-self:center">→</span>`:"")+`<a href="#h${n}">${svg(H[n-1])}${n}</a>`).join("")+`<button class="clear" id="clr">Auswahl leeren</button>`:"";
   const c=document.getElementById("clr");if(c)c.onclick=()=>{st.stars=[];save();render()};
+  sumEl.innerHTML=st.stars.map(n=>{const h=H[n-1];return `<li>${svg(h)}<div><span class="n">${n}</span><b>${esc(h[2])}</b><br>${esc(S[n])}</div></li>`}).join("");
+  sumEmpty.hidden=st.stars.length>0;
+  preview();
   filter();
 };
 const filter=()=>{

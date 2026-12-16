@@ -6,6 +6,8 @@ Zeichen, Namen nach Richard Wilhelm, Kernaussage des Urteils, das Bild und eine 
 - 8×8-Tafel aller Zeichen zum Springen
 - Suche nach Name, Nummer oder Thema
 - Hexagramme markieren; die Auswahl erscheint oben als Abfolge (z. B. als Tattoo-Entwurf)
+- Zusammenfassung der Auswahl, je Hexagramm ein Satz
+- PNG-Export der Auswahl in echter Druckgröße: Breite, Höhe, Abstände horizontal/vertikal, Linienabstand, Yin-Lücke, Rand und Auflösung in cm/dpi; schwarz auf transparent oder weiß, mit eingebetteten DPI-Angaben
 - Eigene Notizen pro Hexagramm (im Browser per localStorage gespeichert)
 
 Einfach `index.html` im Browser öffnen. Kein Build nötig.
