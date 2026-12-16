@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Die 64 Hexagramme</title>
+<meta name="claude:search" content="Nachschlageseite mit allen 64 Hexagrammen des I Ging in der Reihenfolge König Wens, mit Zeichen, Namen nach Richard Wilhelm, Kernaussage aus dem Urteil, dem Bild und einer ausführlicheren Deutung. Oben eine 8×8-Tafel aller Zeichen zum Springen, darunter eine durchsuchbare Liste. Man kann Hexagramme markieren, Notizen notieren und die Auswahl als Abfolge ansehen, etwa für einen Tattoo-Entwurf. Auch: Buch der Wandlungen, Yijing, Orakel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=Spectral:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a reference to read slowly and work through
+   IDEA a printed Wilhelm edition: ink on white paper, cinnabar seal for what you have chosen
+   PICTURE the full 8×8 board of all 64 hexagram glyphs, chosen ones stamped in cinnabar
+   COLOUR white paper, black ink, cinnabar red accent, a faint warm grey for rules
+   TYPE Spectral for names, Source Sans 3 for text, Noto Serif SC for the Chinese characters
+   LAYOUT laptop: title + intro left, board right; then sticky search + selection strip, list below. Phone: title, board, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#141210,#ece7df);--soft:light-dark(#5d5750,#a8a198);--rule:light-dark(#e4dfd7,#2c2925);--panel:light-dark(#f6f3ee,#1b1917);--red:light-dark(#c8321c,#ff6a4d);--redbg:light-dark(#fbe9e5,#3a1a14)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(34px,5vw,52px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0 0 16px}
+.top{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+.intro p{margin:0 0 12px;color:var(--soft);max-width:34em}
+.intro p:first-of-type{color:var(--ink);font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--soft);margin-top:18px}
+.legend b{color:var(--ink);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
+.cell{appearance:none;border:0;background:none;color:var(--ink);cursor:pointer;padding:6px 2px 4px;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px/1 "Source Sans 3",sans-serif}
+.cell:hover{background:var(--panel)}
+.cell:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.cell.on{color:var(--red);background:var(--redbg)}
+.cell svg{width:100%;max-width:44px;height:auto}
+.cell span{font-variant-numeric:tabular-nums;color:var(--soft)}
+.cell.on span{color:var(--red)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--rule)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:10px}
+.bar input{font:16px "Source Sans 3",sans-serif;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 220px;min-height:44px}
+.bar input:focus{outline:2px solid var(--red);border-color:transparent}
+.tog{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer;min-height:44px}
+.tog input{flex:none;width:18px;height:18px;accent-color:var(--red);min-height:0}
+.count{font-size:14px;color:var(--soft);white-space:nowrap}
+.seq{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;flex:1 1 100%;padding-bottom:2px}
+.seq:empty{display:none}
+.seq a{color:var(--red);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;flex:none}
+.seq svg{width:30px;height:auto}
+.seq .clear{appearance:none;border:1px solid var(--rule);background:none;color:var(--soft);font:14px "Source Sans 3",sans-serif;border-radius:8px;padding:6px 10px;cursor:pointer;flex:none;align-self:center;min-height:36px}
+.list{display:grid;gap:0}
+.hx{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:30px;border-top:1px solid var(--rule);scroll-margin-top:140px}
+.hx:first-child{border-top:0}
+.glyph{display:flex;flex-direction:column;align-items:center;gap:8px}
+.glyph svg{width:100%;max-width:84px;height:auto;color:var(--ink)}
+.hx.on .glyph svg{color:var(--red)}
+.zh{font:600 26px/1 "Noto Serif SC",serif;color:var(--soft)}
+.tri{font-size:13px;color:var(--soft);text-align:center;line-height:1.35}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:4px}
+.nr{font:600 clamp(28px,3.4vw,38px)/1 Spectral,serif;color:var(--red);font-variant-numeric:tabular-nums}
+.hx h2{font:600 clamp(24px,2.8vw,30px)/1.15 Spectral,Georgia,serif;letter-spacing:-.01em;margin:0}
+.alt{color:var(--soft);font-size:15px;margin:0 0 16px}
+.cols{display:grid;gap:14px 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cols h3{font:600 14px/1.3 "Source Sans 3",sans-serif;color:var(--red);margin:0 0 2px}
+.cols p{margin:0}
+.deut{margin:16px 0 0;max-width:46em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{font-size:13.5px;background:var(--panel);border-radius:20px;padding:3px 11px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:flex-start}
+.star{appearance:none;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}
+.star:hover{border-color:var(--red)}
+.star[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.note{flex:1 1 260px;font:16px/1.45 "Source Sans 3",sans-serif;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 12px;min-height:44px;resize:vertical}
+.note:focus{outline:2px solid var(--red);border-color:transparent}
+.empty{padding:40px 0;color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+footer p{max-width:60em;margin:0 0 8px}
+@media(max-width:600px){.hx{grid-template-columns:minmax(0,64px) minmax(0,1fr);gap:14px}.zh{font-size:20px}.tri{font-size:12px}}
+</style>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap top">
+    <div class="intro">
+      <h1>Die 64 Hexagramme des I Ging</h1>
+      <p>Alle Zeichen in der klassischen Reihenfolge, mit den Namen nach Richard Wilhelm, der Kernaussage des Urteils, dem Bild und einer freieren Deutung.</p>
+      <p>Markiere, was zu deiner Geschichte passt. Die markierten Zeichen erscheinen oben als Abfolge, so lässt sich eine Reihe wie 1 → 37 → 23 → 24 direkt als Entwurf ansehen. Notizen bleiben in diesem Browser gespeichert.</p>
+      <div class="legend"><span><b>Linien</b> von unten nach oben gelesen</span><span><b>━━━</b> Yang, fest</span><span><b>━ ━</b> Yin, nachgiebig</span></div>
+    </div>
+    <div class="board" id="board" aria-label="Tafel aller 64 Hexagramme"></div>
+  </div>
+</section>
+
+<div class="bar">
+  <div class="wrap band" style="padding-block:10px">
+    <input id="q" type="search" placeholder="Suchen: Name, Nummer, Thema, z. B. Neubeginn" aria-label="Hexagramme durchsuchen">
+    <label class="tog"><input id="only" type="checkbox"> Nur markierte</label>
+    <span class="count" id="count"></span>
+    <div class="seq" id="seq"></div>
+  </div>
+</div>
+
+<main class="band" style="padding-top:8px">
+  <div class="wrap list" id="list"></div>
+</main>
+
+<footer class="band" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <p>Namen und Reihenfolge folgen Richard Wilhelms Übersetzung „I Ging. Das Buch der Wandlungen“ (1924). Kernaussage und Bild sind frei zusammengefasst, die Deutungen eigene Umschreibungen. Für die Arbeit am Tattoo lohnt der Blick in die Originalausgabe, besonders in die Kommentare zu den einzelnen Linien.</p>
+  </div>
+</footer>
+
+<script>
+{
+const T={qian:{n:"Kiën",b:"Himmel",l:[1,1,1]},kun:{n:"Kun",b:"Erde",l:[0,0,0]},zhen:{n:"Dschen",b:"Donner",l:[1,0,0]},kan:{n:"Kan",b:"Wasser",l:[0,1,0]},gen:{n:"Gen",b:"Berg",l:[0,0,1]},xun:{n:"Sun",b:"Wind",l:[0,1,1]},li:{n:"Li",b:"Feuer",l:[1,0,1]},dui:{n:"Dui",b:"See",l:[1,1,0]}};
+// [Nr, Zeichen, Name, Beiname, oben, unten, Kern, Bild, Deutung, Themen]
+const H=[
+[1,"乾","Das Schöpferische","Kiën","qian","qian","Erhabenes Gelingen, gefördert durch Beharrlichkeit. Reine, ungebrochene Schaffenskraft.","Himmel über Himmel: Die Bewegung des Himmels ist kraftvoll. So macht sich der Edle stark und unermüdlich.","Sechs feste Linien, reines Yang. Das Zeichen für den Ursprung, den Impuls, etwas aus dem Nichts hervorzubringen: Inspiration, Wille, Berufung. Die Linientexte erzählen vom Drachen, der erst verborgen liegt und dann aufsteigt. Kraft wirkt am besten, wenn sie im Einklang mit der Zeit eingesetzt wird.","Kreativität, Ursprung, Stärke, Berufung"],
+[2,"坤","Das Empfangende","Kun","kun","kun","Erhabenes Gelingen durch die Beharrlichkeit einer Stute. Wer vorangehen will, verirrt sich; wer folgt, findet Führung.","Erde über Erde: Das Wesen der Erde ist weite Hingabe. So trägt der Edle mit weitem Wesen die Außenwelt.","Sechs geteilte Linien, reines Yin. Das Gegenstück zum Schöpferischen, aber keine Schwäche: die Kraft, die aufnimmt, nährt und Form gibt. Boden, Geduld, Vertrauen, Mütterlichkeit. Was das Schöpferische beginnt, bringt das Empfangende zur Vollendung.","Hingabe, Fürsorge, Erde, Empfänglichkeit"],
+[3,"屯","Die Anfangsschwierigkeit","Dschun","kan","zhen","Erhabenes Gelingen, doch nichts überstürzen. Fördernd ist es, Helfer einzusetzen.","Wolken und Donner: So ordnet und entwirrt der Edle.","Das Schriftzeichen zeigt einen Grashalm, der sich mühsam durch die Erde bricht. Jeder Anfang ist chaotisch und anstrengend, und gerade darin liegt große Lebenskraft. Nicht alles allein lösen wollen; Ordnung entsteht mit Geduld und Verbündeten.","Geburt, Neubeginn, Chaos, Wachstum"],
+[4,"蒙","Die Jugendtorheit","Mong","gen","kan","Nicht ich suche den Unerfahrenen, er sucht mich. Wer aufrichtig fragt, bekommt Antwort; wer dasselbe immer wieder fragt, nicht.","Unten am Berg entspringt eine Quelle: So nährt der Edle seinen Charakter durch Gründlichkeit.","Die Quelle am Fuß des Berges weiß noch nicht, wohin sie fließt. Unerfahrenheit, die Führung sucht: das Kind, der Schüler, jeder, der etwas neu lernt. Lehrer und Lernende brauchen Ernsthaftigkeit auf beiden Seiten.","Lernen, Kindheit, Lehrer, Neugier"],
+[5,"需","Das Warten","Sü, die Ernährung","kan","qian","Wenn du wahrhaftig bist, hast du Licht und Gelingen. Fördernd ist es, das große Wasser zu durchqueren.","Wolken steigen am Himmel auf: So isst und trinkt der Edle und ist heiter und guter Dinge.","Der Regen kommt, nur noch nicht jetzt. Warten aus innerer Gewissheit statt aus Ohnmacht. Kräfte sammeln, sich nähren, gelassen bleiben, bis der Moment reif ist; dann entschlossen handeln.","Geduld, Vertrauen, Timing, Kraft sammeln"],
+[6,"訟","Der Streit","Sung","qian","kan","Du bist im Recht, aber behindert. Vorsichtiges Innehalten auf halbem Weg bringt Heil, den Streit zu Ende treiben bringt Unheil.","Himmel und Wasser gehen auseinander: So bedenkt der Edle bei allen Geschäften den Anfang.","Zwei Kräfte streben in entgegengesetzte Richtungen: der Himmel nach oben, das Wasser nach unten. Konflikt, Rechtsstreit, Trennung. Der Rat: nicht auf Sieg beharren, einen unparteiischen Dritten suchen, und künftig gleich zu Beginn klare Verhältnisse schaffen.","Konflikt, Trennung, Recht, Kompromiss"],
+[7,"師","Das Heer","Sï","kun","kan","Das Heer braucht Beharrlichkeit und einen starken, erfahrenen Führer. Dann Heil ohne Makel.","Inmitten der Erde ist Wasser: So mehrt der Edle durch Weitherzigkeit gegen das Volk seine Scharen.","Wie Grundwasser in der Erde ruht eine verborgene Kraft, die sich bündeln lässt. Disziplin, Organisation, ein gemeinsames Ziel. Gute Führung wird getragen, weil sie gerecht ist. Auch innerlich: die eigenen Kräfte ordnen für eine schwere Aufgabe.","Disziplin, Führung, Kampf, Ordnung"],
+[8,"比","Das Zusammenhalten","Bi","kan","kun","Zusammenhalten bringt Heil. Prüfe dich, ob du Mitte einer Gemeinschaft sein kannst. Wer zu spät kommt, hat Unheil.","Auf der Erde ist Wasser: So verliehen die alten Könige Lehen und pflegten freundschaftliche Beziehungen.","Wasser auf der Erde fließt zusammen und füllt jede Mulde. Menschen finden zueinander, Bindung und Zugehörigkeit entstehen. Die Frage des Zeichens: Wem schließe ich mich an, und rechtzeitig?","Gemeinschaft, Bindung, Loyalität, Freundschaft"],
+[9,"小畜","Des Kleinen Zähmungskraft","Siau Tschu","xun","qian","Gelingen. Dichte Wolken, aber kein Regen aus dem westlichen Gebiet.","Der Wind fährt am Himmel hin: So verfeinert der Edle die äußere Form seines Wesens.","Eine einzige weiche Linie hält fünf starke vorübergehend auf. Die große Kraft ist da, aber noch gebremst, und zwar durch sanfte Mittel. Nicht die Zeit für den großen Wurf, sondern für Feinarbeit, Geduld und freundlichen Einfluss.","Zurückhaltung, Feinschliff, kleine Schritte"],
+[10,"履","Das Auftreten","Lü","qian","dui","Auf den Schwanz des Tigers treten, und er beißt den Menschen nicht. Gelingen.","Oben der Himmel, unten der See: So unterscheidet der Edle hoch und niedrig und festigt den Sinn des Volkes.","Wie man sich bewegt, wenn es gefährlich wird. Wer heiter, klar und mit Anstand auftritt, kann sogar Mächtigem begegnen, ohne verletzt zu werden. Ein Zeichen über Haltung, Takt und leisen Mut.","Haltung, Mut, Taktgefühl, Gefahr"],
+[11,"泰","Der Friede","Tai","kun","qian","Das Kleine geht, das Große kommt. Heil, Gelingen.","Himmel und Erde vereinigen sich: So vollendet der Herrscher den Lauf von Himmel und Erde.","Die Erde liegt oben, der Himmel unten, und beide bewegen sich aufeinander zu. Blütezeit, Harmonie, alles kommt in Fluss. Eine glückliche Phase, die man pflegen sollte, im Wissen, dass auch sie vergeht.","Harmonie, Blüte, Glück, Einklang"],
+[12,"否","Die Stockung","Pi","qian","kun","Schlechte Menschen hemmen die Beharrlichkeit des Edlen. Das Große geht, das Kleine kommt.","Himmel und Erde vereinigen sich nicht: So zieht sich der Edle auf seinen inneren Wert zurück.","Das Gegenstück zum Frieden: Himmel und Erde entfernen sich voneinander, nichts kommt zusammen, Gespräche brechen ab. Eine Zeit, in der man sich nicht verbiegen lässt und auf das baut, was innen trägt. Auch Stockung ist eine Phase und keine Endstation.","Stillstand, Entfremdung, Krise, Integrität"],
+[13,"同人","Gemeinschaft mit Menschen","Tung Jen","qian","li","Gemeinschaft im Freien: Gelingen. Fördernd ist es, das große Wasser zu durchqueren.","Der Himmel zusammen mit dem Feuer: So gliedert der Edle die Stämme und unterscheidet die Dinge.","Das Feuer lodert zum Himmel, beide streben nach oben. Offene Gemeinschaft, die nicht auf Cliquen oder Eigennutz beruht, sondern auf einem gemeinsamen Ziel. Kollektiv, Freundeskreis, Gleichgesinnte, die zusammen Großes wagen.","Gemeinschaft, Kollektiv, Offenheit, Gleichgesinnte"],
+[14,"大有","Der Besitz von Großem","Da Yu","li","qian","Erhabenes Gelingen.","Das Feuer hoch am Himmel: So unterdrückt der Edle das Böse, fördert das Gute und gehorcht dem Willen des Himmels.","Die Sonne steht hoch und bringt alles ans Licht. Fülle, Erfolg, Reichtum, innerlich wie äußerlich. Großer Besitz verlangt Bescheidenheit und Großzügigkeit, damit er nicht zur Last wird.","Erfolg, Fülle, Klarheit, Verantwortung"],
+[15,"謙","Die Bescheidenheit","Kiën","kun","gen","Gelingen. Der Edle führt zu Ende.","Inmitten der Erde ist ein Berg: So mindert der Edle, was zu viel ist, und mehrt, was zu wenig ist.","Ein Berg, der sich unter die Erde stellt: echte Größe, die kein Aufheben von sich macht. Ausgleich und Maß. Es heißt, dies sei das einzige Hexagramm, dessen sechs Linien alle günstig sind.","Demut, Ausgleich, Maß, innere Größe"],
+[16,"豫","Die Begeisterung","Yü","zhen","kun","Fördernd ist es, Helfer einzusetzen und Heere marschieren zu lassen.","Der Donner kommt aus der Erde hervorgeschmettert: So machten die alten Könige Musik, um Verdienste zu ehren.","Der erste Frühlingsdonner bricht aus der Erde. Energie, die mitreißt, Rausch, Rhythmus, Enthusiasmus, die Fähigkeit, andere zu bewegen. Das Zeichen verbindet sich ausdrücklich mit Musik als Kraft, die Menschen vereint.","Begeisterung, Musik, Rhythmus, Inspiration"],
+[17,"隨","Die Nachfolge","Sui","dui","zhen","Erhabenes Gelingen, fördernd durch Beharrlichkeit. Kein Makel.","Inmitten des Sees ist der Donner: So geht der Edle bei Anbruch der Dunkelheit hinein zu Ruhe und Erholung.","Sich der Zeit anpassen, folgen statt erzwingen. Wer führen will, muss erst folgen können. Dazu gehört auch, dem natürlichen Rhythmus zu folgen und zu ruhen, wenn der Tag vorbei ist.","Anpassung, Folgen, Flexibilität, Rhythmus"],
+[18,"蠱","Die Arbeit am Verdorbenen","Gu","gen","xun","Erhabenes Gelingen. Vor dem Anfang drei Tage, nach dem Anfang drei Tage.","Unten am Berg weht der Wind: So rüttelt der Edle die Menschen auf und stärkt ihren Geist.","Das Schriftzeichen zeigt eine Schale, in der Würmer brüten. Was über lange Zeit verdorben ist, oft über Generationen, wird jetzt angepackt. Muster der Eltern erkennen und heilen, Altes aufräumen. Sorgfältig vorbereiten, aufmerksam nachbereiten.","Heilung, Erbe, Aufräumen, Familienmuster"],
+[19,"臨","Die Annäherung","Lin","kun","dui","Erhabenes Gelingen. Wenn der achte Monat kommt, gibt es Unheil.","Über dem See ist die Erde: So ist der Edle unerschöpflich im Lehren und ohne Grenzen im Tragen und Schützen.","Zwei starke Linien wachsen von unten herauf: Der Frühling naht, das Licht nimmt zu. Etwas Großes kommt auf einen zu. Zeit, sich zu öffnen und zu handeln, mit dem Wissen, dass jede Wachstumsphase ihr Ende hat.","Aufbruch, Wachstum, Nähe, Frühling"],
+[20,"觀","Die Betrachtung","Guan, der Anblick","xun","kun","Die Waschung ist vollzogen, das Opfer noch nicht. Voll Vertrauen blicken sie zu ihm auf.","Der Wind fährt über die Erde: So besuchten die alten Könige die Weltgegenden, betrachteten das Volk und gaben Unterweisung.","Die Form erinnert an einen Turm, von dem aus man weit sieht und der selbst weithin gesehen wird. Innehalten und schauen, nach innen und nach außen. Kontemplation, Überblick, und das Wissen, dass man selbst für andere ein Vorbild ist.","Betrachtung, Überblick, Meditation, Vorbild"],
+[21,"噬嗑","Das Durchbeißen","Schi Ho","li","zhen","Gelingen. Fördernd ist es, Recht walten zu lassen.","Donner und Blitz: So festigten die alten Könige die Gesetze durch klar bestimmte Strafen.","Das Zeichen sieht aus wie ein offener Mund mit etwas zwischen den Zähnen. Ein Hindernis muss energisch durchgebissen werden, statt ewig darauf herumzukauen. Klärung, Entscheidung, Gerechtigkeit.","Entschlossenheit, Klärung, Gerechtigkeit, Durchbruch"],
+[22,"賁","Die Anmut","Bi","gen","li","Gelingen. Im Kleinen ist es fördernd, etwas zu unternehmen.","Am Fuß des Berges ist Feuer: So klärt der Edle die laufenden Dinge, wagt aber nicht, Streitfragen damit zu entscheiden.","Das Feuer beleuchtet den Berg und macht ihn schön. Ein Zeichen für Form, Gestaltung und Ästhetik, für Kunst als Ausdruck des Inneren. Zugleich die Mahnung, dass schöne Form den Inhalt nicht ersetzt.","Schönheit, Kunst, Form, Ästhetik"],
+[23,"剝","Die Zersplitterung","Bo","gen","kun","Nicht fördernd ist es, irgendwohin zu gehen.","Der Berg ruht auf der Erde: So sichern die Oberen ihre Stellung durch Großzügigkeit gegen die Unteren.","Ein Haus, das von unten zerfällt, bis nur noch der Firstbalken, die oberste Linie, hält. Eine Zeit des Verfalls, in der Kämpfen nichts nützt und Geschehenlassen klüger ist. Die reife Frucht fällt, aber in ihrem Kern liegt schon der Samen für das Neue. Direkt darauf folgt die Wiederkehr.","Verfall, Loslassen, Ende, Trennung"],
+[24,"復","Die Wiederkehr","Fu, die Wendezeit","kun","zhen","Gelingen. Ausgang und Eingang ohne Fehl. Am siebenten Tag kommt die Wiederkehr.","Der Donner inmitten der Erde: So schlossen die alten Könige zur Zeit der Sonnenwende die Pässe.","Die Wintersonnenwende: Die dunkelste Zeit ist vorüber, ganz unten erscheint wieder eine feste Linie, das Licht kehrt zurück. Ein Neubeginn, der nicht erzwungen wird, sondern von selbst geschieht. Dem Neuen Ruhe geben, damit es erstarken kann.","Neubeginn, Wendepunkt, Rückkehr, Hoffnung"],
+[25,"無妄","Die Unschuld","Wu Wang, das Unerwartete","qian","zhen","Erhabenes Gelingen. Wer nicht recht ist, hat Unglück.","Unter dem Himmel geht der Donner: Alle Dinge erlangen den natürlichen Zustand der Unschuld.","Handeln ohne Hintergedanken, spontan und ursprünglich wie ein Kind oder ein Tier. Wer reinen Herzens ist, besteht auch das Unerwartete, das dieses Zeichen ankündigen kann. Berechnung dagegen bringt Unglück.","Unschuld, Spontaneität, Authentizität, Zufall"],
+[26,"大畜","Des Großen Zähmungskraft","Da Tschu","gen","qian","Fördernd ist Beharrlichkeit. Nicht zu Hause essen bringt Heil. Fördernd ist es, das große Wasser zu durchqueren.","Der Himmel inmitten des Berges: So lernt der Edle viele Worte und Taten der Vorzeit kennen, um seinen Charakter zu festigen.","Große Kraft wird gehalten und gesammelt, wie Himmelsenergie im Inneren eines Berges. Wissen anhäufen, Erfahrung speichern, Kraft bündeln, um sie im richtigen Moment zu entfalten.","Sammeln, Wissen, Kraftreserve, Disziplin"],
+[27,"頤","Die Mundwinkel","I, die Ernährung","gen","zhen","Beharrlichkeit bringt Heil. Achte auf die Ernährung und darauf, womit einer selbst seinen Mund zu füllen sucht.","Unten am Berg ist der Donner: So achtet der Edle auf seine Worte und ist mäßig beim Essen und Trinken.","Das Zeichen sieht aus wie ein offener Mund: feste Lippen oben und unten, leer dazwischen. Was nährt dich, und wen nährst du? Körperlich, geistig, emotional. Achtsamkeit bei dem, was man aufnimmt und was man ausspricht.","Ernährung, Fürsorge, Worte, Selbstpflege"],
+[28,"大過","Des Großen Übergewicht","Da Go","dui","xun","Der Firstbalken biegt sich durch. Fördernd ist es, irgendwohin zu gehen. Gelingen.","Der See geht über die Bäume: So ist der Edle, wenn er allein steht, unbekümmert, und wenn er der Welt entsagen muss, ungebeugt.","Zu viel Gewicht in der Mitte, zu schwache Enden: der Balken droht zu brechen. Eine Ausnahmesituation, in der es mutiges, aber besonnenes Handeln braucht. Auch die Fähigkeit, allein zu stehen, ohne Furcht.","Überlastung, Ausnahme, Mut, Grenze"],
+[29,"坎","Das Abgründige","Kan, das Wasser","kan","kan","Wenn du wahrhaftig bist, hast du im Herzen Gelingen, und was du tust, hat Erfolg.","Das Wasser strömt ununterbrochen heran: So wandelt der Edle in dauernder Tugend.","Gefahr über Gefahr, wie Wasser in einer Schlucht. Doch das Wasser fließt einfach weiter, füllt jede Vertiefung und verliert nie sein Wesen. Treue zu sich selbst führt durch die Tiefe hindurch.","Gefahr, Tiefe, Durchhalten, Wasser"],
+[30,"離","Das Haftende","Li, das Feuer","li","li","Fördernd ist Beharrlichkeit. Gelingen. Die Pflege der Kuh bringt Heil.","Die Helligkeit erhebt sich zweimal: So erleuchtet der große Mensch die vier Weltgegenden.","Feuer, Licht, Klarheit. Feuer hat keine eigene Form; es braucht etwas, woran es haftet, um zu brennen, so wie der Geist am Leben haftet. Wärme, Sichtbarkeit, Erkenntnis, Leidenschaft, und die Einsicht in die eigene Abhängigkeit.","Licht, Klarheit, Leidenschaft, Sichtbarkeit"],
+[31,"咸","Die Einwirkung","Hiën, die Werbung","dui","gen","Gelingen. Fördernd ist Beharrlichkeit. Ein Mädchen zu nehmen bringt Heil.","Auf dem Berg ist ein See: So lässt der Edle die Menschen durch Empfänglichkeit an sich herankommen.","Gegenseitige Anziehung, der Beginn einer Liebe. Der Berg trägt den See, der See befeuchtet den Berg. Wirkung entsteht durch Offenheit, nicht durch Druck. Das Zeichen der Verliebtheit und Resonanz.","Anziehung, Verliebtheit, Begegnung, Resonanz"],
+[32,"恆","Die Dauer","Hong","zhen","xun","Gelingen, kein Makel. Fördernd ist Beharrlichkeit und irgendwohin zu gehen.","Donner und Wind: So steht der Edle fest und ändert seine Richtung nicht.","Folgt auf die Werbung: die Ehe, das Beständige. Dauer heißt nicht Stillstand, sondern Bewegung in festem Rhythmus, wie die Jahreszeiten oder die Bahn der Sterne. Was dauern soll, muss sich mitbewegen.","Beständigkeit, Ehe, Treue, Ausdauer"],
+[33,"遯","Der Rückzug","Dun","qian","gen","Gelingen. Im Kleinen ist Beharrlichkeit fördernd.","Unter dem Himmel ist der Berg: So hält der Edle den Gemeinen fern, nicht zornig, aber gemessen.","Rechtzeitig zurücktreten, wenn die Kräfte gegen einen stehen. Keine Flucht aus Schwäche, sondern ein kluger, würdevoller Rückzug, um Kraft zu bewahren und später wieder handeln zu können.","Rückzug, Abstand, Selbstschutz, Timing"],
+[34,"大壯","Des Großen Macht","Da Dschuang","zhen","qian","Fördernd ist Beharrlichkeit.","Der Donner oben am Himmel: So betritt der Edle keine Wege, die nicht der Ordnung entsprechen.","Große Kraft ist da, und gerade deshalb stellt sich die Frage, wie man sie einsetzt. Die Linientexte zeigen einen Bock, der mit den Hörnern im Zaun hängen bleibt. Stärke wird erst groß, wenn sie mit dem Rechten verbunden ist.","Stärke, Macht, Verantwortung, Selbstbeherrschung"],
+[35,"晉","Der Fortschritt","Dsin","li","kun","Der starke Fürst wird mit Pferden in großer Zahl beschenkt. An einem Tag wird er dreimal empfangen.","Das Licht geht über der Erde auf: So lässt der Edle seine lichten Eigenschaften selbst erstrahlen.","Sonnenaufgang. Schneller, leichter Fortschritt, Anerkennung, man wird gesehen und Türen öffnen sich. Das Licht kommt von innen und wird nach außen sichtbar.","Aufstieg, Anerkennung, Sonnenaufgang, Erfolg"],
+[36,"明夷","Die Verfinsterung des Lichts","Ming I","kun","li","In Not ist Beharrlichkeit fördernd.","Das Licht ist in die Erde eingegangen: So verhüllt der Edle seinen Schein und bleibt doch hell.","Die Sonne ist untergegangen. Eine Zeit der Dunkelheit oder Verletzung, in der man sein Licht nach innen nimmt, um es zu bewahren. Äußerlich nachgeben, innerlich klar bleiben, bis wieder Morgen wird.","Dunkelheit, Verletzung, innere Stärke, Bewahren"],
+[37,"家人","Die Sippe","Gia Jen, die Familie","xun","li","Fördernd ist die Beharrlichkeit der Frau.","Der Wind geht aus dem Feuer hervor: So hat der Edle in seinen Worten Gehalt und in seinem Wandel Dauer.","Die Familie als Grundzelle. Jeder hat seinen Platz, und daraus entsteht Wärme wie aus einem Herdfeuer, dessen Wirkung wie Wind nach außen dringt. Liebe, Kinder, Heimat, der Anker im Leben.","Familie, Heim, Kinder, Zugehörigkeit"],
+[38,"睽","Der Gegensatz","Kui","li","dui","In kleinen Dingen Heil.","Oben das Feuer, unten der See: So bewahrt der Edle bei aller Gemeinschaft seine Eigenart.","Feuer steigt nach oben, Wasser sinkt nach unten, die beiden streben auseinander. Entfremdung, Missverständnis, verschiedene Wege. Doch im Kleinen bleibt Verständigung möglich, und Gegensätze können sich gegenseitig ergänzen.","Entfremdung, Gegensatz, Eigenständigkeit, Polarität"],
+[39,"蹇","Das Hemmnis","Giën","kan","gen","Fördernd ist der Südwesten, nicht fördernd der Nordosten. Fördernd ist es, den großen Mann zu sehen.","Auf dem Berg ist das Wasser: So wendet sich der Edle der eigenen Person zu und bildet seinen Charakter.","Vorne ein Abgrund, hinten ein steiler Berg. Hindernisse, die sich nicht frontal überwinden lassen. Innehalten, Hilfe suchen, an sich selbst arbeiten. Das Hindernis wird zur Gelegenheit, zu wachsen.","Hindernis, Blockade, Selbstreflexion, Hilfe"],
+[40,"解","Die Befreiung","Hiä","zhen","kan","Fördernd ist der Südwesten. Gibt es nichts mehr zu tun, bringt Rückkehr Heil. Gibt es noch etwas, bringt Schnelligkeit Heil.","Donner und Regen setzen ein: So verzeiht der Edle Fehler und vergibt Schuld.","Das Gewitter entlädt sich, die Spannung löst sich, die Luft wird klar. Befreiung nach einer schweren Zeit. Vergeben, Altes ruhen lassen und rasch in ein normales Leben zurückkehren.","Befreiung, Erleichterung, Vergebung, Neuanfang"],
+[41,"損","Die Minderung","Sun","gen","dui","Minderung, verbunden mit Wahrhaftigkeit, bringt Heil ohne Makel. Zwei kleine Schüsseln genügen zum Opfer.","Unten am Berg ist der See: So bändigt der Edle seinen Zorn und hemmt seine Triebe.","Weniger ist mehr. Verzicht, Vereinfachung, Reduktion auf das Wesentliche. Was unten weggenommen wird, kommt oben zugute. Eine einfache Geste mit echtem Herzen wiegt mehr als großer Aufwand.","Verzicht, Einfachheit, Reduktion, Konzentration"],
+[42,"益","Die Mehrung","I","xun","zhen","Fördernd ist es, etwas zu unternehmen. Fördernd ist es, das große Wasser zu durchqueren.","Wind und Donner: So ahmt der Edle das Gute nach, wo er es sieht, und legt seine Fehler ab.","Zeit des Zuwachses. Was gegeben wird, kommt vermehrt zurück. Eine gute Zeit für Projekte, Wachstum und Großzügigkeit, und um sich selbst zu verbessern, solange der Wind günstig ist.","Wachstum, Zuwachs, Großzügigkeit, Chance"],
+[43,"夬","Der Durchbruch","Guai, die Entschlossenheit","dui","qian","Die Sache muss am Hof des Königs entschlossen und wahrhaftig bekannt gemacht werden. Nicht fördernd ist es, zu den Waffen zu greifen.","Der See ist zum Himmel aufgestiegen: So spendet der Edle Reichtum nach unten.","Fünf starke Linien drängen die letzte schwache hinaus, ein Damm bricht. Entschlossen das Falsche beim Namen nennen, aber ohne Gewalt und ohne selbst hart zu werden.","Entschlossenheit, Durchbruch, Wahrheit, Klarheit"],
+[44,"姤","Das Entgegenkommen","Gou","qian","xun","Das Mädchen ist mächtig. Man soll ein solches Mädchen nicht heiraten.","Unter dem Himmel ist der Wind: So verbreitet der Fürst seine Befehle in alle Himmelsrichtungen.","Ganz unten taucht unerwartet eine weiche Linie auf und wird schnell mächtig. Eine verlockende Begegnung, die Aufmerksamkeit verlangt. Das Kleine, das nicht klein bleibt.","Begegnung, Versuchung, Vorsicht, Unerwartetes"],
+[45,"萃","Die Sammlung","Tsui","dui","kun","Gelingen. Der König naht seinem Tempel. Ein großes Opfer bringt Heil.","Der See über der Erde: So erneuert der Edle seine Waffen, um Unvorhergesehenem zu begegnen.","Menschen kommen um eine Mitte zusammen: ein Fest, eine Bewegung, ein Ritual. Sammlung braucht ein Zentrum und gemeinsame Werte, und wo viele zusammenkommen, auch Umsicht.","Versammlung, Fest, Zentrum, Gemeinschaft"],
+[46,"升","Das Empordringen","Schong","kun","xun","Erhabenes Gelingen. Man soll den großen Mann sehen. Aufbruch nach Süden bringt Heil.","Inmitten der Erde wächst das Holz: So häuft der Edle Kleines, um Hohes und Großes zu erreichen.","Ein Baum, der aus der Erde wächst: langsam, stetig, unaufhaltsam, um Hindernisse herum. Aufstieg durch Beharrlichkeit und Anpassung, nicht durch Sprünge.","Wachstum, Aufstieg, Geduld, Karriere"],
+[47,"困","Die Bedrängnis","Kun, die Erschöpfung","dui","kan","Gelingen. Dem großen Mann bringt Beharrlichkeit Heil. Hat man etwas zu sagen, wird es nicht geglaubt.","Im See ist kein Wasser: So setzt der Edle sein Leben ein, um seinem Willen zu folgen.","Der See ist ausgetrocknet, das Wasser versickert. Erschöpfung, Mangel, nicht gehört werden. In solchen Zeiten zeigt sich der Charakter: heiter bleiben, weniger erklären, mehr sein.","Erschöpfung, Mangel, Prüfung, Charakter"],
+[48,"井","Der Brunnen","Dsing","kan","xun","Man kann die Stadt wechseln, aber nicht den Brunnen. Reicht das Seil nicht tief genug oder zerbricht der Krug, bringt das Unheil.","Über dem Holz ist Wasser: So ermuntert der Edle das Volk bei der Arbeit und ermahnt es, einander zu helfen.","Die unerschöpfliche Quelle, aus der alle schöpfen können. Das, was über Generationen gleich bleibt: die Grundbedürfnisse, das eigene Innere. Wichtig ist, tief genug zu graben und den Krug heil zu halten.","Quelle, Tiefe, Gemeinwohl, Beständigkeit"],
+[49,"革","Die Umwälzung","Go, die Mauserung","dui","li","An deinem eigenen Tag findest du Glauben. Erhabenes Gelingen, Reue schwindet.","Im See ist Feuer: So ordnet der Edle die Zeitrechnung und macht die Zeiten klar.","Das Schriftzeichen bedeutet ursprünglich das Fell eines Tieres, das sich in der Mauser erneuert. Tiefgreifender Wandel, Häutung, Revolution. Sie gelingt nur zur rechten Zeit und aus innerer Notwendigkeit.","Wandel, Revolution, Häutung, Erneuerung"],
+[50,"鼎","Der Tiegel","Ding","li","xun","Erhabenes Heil. Gelingen.","Auf dem Holz ist Feuer: So festigt der Edle sein Schicksal durch die richtige Stellung.","Das bronzene Opfergefäß, in dem Rohes zu Nahrung verwandelt wird. Transformation, Kultur, das Heilige im Alltäglichen. Nach der Umwälzung (49) folgt der neue Aufbau.","Transformation, Kultur, Bestimmung, Nahrung"],
+[51,"震","Das Erregende","Dschen, das Erschüttern, der Donner","zhen","zhen","Gelingen. Der Donner kommt, Schrecken. Dann lachende Worte, ha ha.","Fortgesetzter Donner: So erforscht sich der Edle in Furcht und Zittern.","Ein Schock, ein Donnerschlag, der alles erschüttert. Wer innerlich gefestigt ist, erschrickt und kann danach wieder lachen. Erschütterung als Weckruf, der Energie freisetzt.","Schock, Erwachen, Energie, Weckruf"],
+[52,"艮","Das Stillehalten","Gen, der Berg","gen","gen","Stillehalten des Rückens, sodass man den Körper nicht mehr spürt. Kein Makel.","Berge aneinander: So geht der Edle in seinen Gedanken nicht über seine Lage hinaus.","Der Berg: Ruhe, Meditation, innere Sammlung. Innehalten, wenn es Zeit ist, handeln, wenn es Zeit ist. Das Herz zur Ruhe bringen, damit klares Sehen möglich wird.","Ruhe, Meditation, Stille, Grenzen"],
+[53,"漸","Die Entwicklung","Dsiën, allmählicher Fortschritt","xun","gen","Das Mädchen wird verheiratet. Heil. Fördernd ist Beharrlichkeit.","Auf dem Berg ist ein Baum: So weilt der Edle in Würde und Tugend und bessert die Sitten.","Ein Baum auf dem Berg wächst langsam, aber fest verwurzelt. Die Linientexte folgen der Wildgans, die sich Stufe um Stufe nähert. Allmähliche Entwicklung, Schritt für Schritt, ohne Abkürzung.","Entwicklung, Geduld, Reife, Schritt für Schritt"],
+[54,"歸妹","Das heiratende Mädchen","Gui Me","zhen","dui","Unternehmungen bringen Unheil. Nichts, was fördert.","Über dem See ist der Donner: So erkennt der Edle im Licht der Ewigkeit des Endes das Vergängliche.","Eine Verbindung, die aus Gefühl entsteht, in einer Nebenrolle statt in fester Ordnung. Die eigene Rolle mit Takt und Würde annehmen. Ein Zeichen auch für die Vergänglichkeit von Beziehungen.","Beziehung, Rolle, Vergänglichkeit, Takt"],
+[55,"豐","Die Fülle","Fong","zhen","li","Gelingen. Der König erreicht sie. Sei nicht traurig, sei wie die Sonne am Mittag.","Donner und Blitz kommen zusammen: So entscheidet der Edle Prozesse und vollzieht Strafen.","Höhepunkt, Mittagssonne. Alles steht auf dem Gipfel, und gerade deshalb wird es sich wieder wandeln. Die Fülle ganz erleben, ohne Angst vor dem Abstieg.","Höhepunkt, Fülle, Gegenwart, Glanz"],
+[56,"旅","Der Wanderer","Lü","li","gen","Gelingen im Kleinen. Dem Wanderer bringt Beharrlichkeit Heil.","Auf dem Berg ist Feuer: So ist der Edle klar und vorsichtig beim Strafen und verschleppt keine Prozesse.","Ein Feuer auf dem Berg, das weiterzieht und nirgends bleibt. Fremdsein, Unterwegssein, Übergangszeit. Freundlich, vorsichtig und unabhängig, ohne festen Ort.","Reise, Fremde, Übergang, Unabhängigkeit"],
+[57,"巽","Das Sanfte","Sun, der Wind","xun","xun","Gelingen durch Kleines. Fördernd ist es, irgendwohin zu gehen und den großen Mann zu sehen.","Winde, die einander folgen: So verbreitet der Edle seine Befehle und führt seine Geschäfte durch.","Der Wind, der überall eindringt, das Holz, dessen Wurzeln in jeden Spalt wachsen. Wirkung durch Sanftheit und Beständigkeit, nicht durch Gewalt. Kommt der Luft im westlichen Elementebild am nächsten.","Sanftheit, Durchdringung, Einfluss, Wind"],
+[58,"兌","Das Heitere","Dui, der See","dui","dui","Gelingen. Fördernd ist Beharrlichkeit.","Seen, die aneinanderhängen: So verbindet sich der Edle mit seinen Freunden zu Gespräch und Übung.","Freude, Heiterkeit, Austausch. Zwei Seen, die sich gegenseitig frisch halten. Echte Freude kommt von innen: fest im Kern, sanft nach außen.","Freude, Austausch, Leichtigkeit, Freundschaft"],
+[59,"渙","Die Auflösung","Huan","xun","kan","Gelingen. Der König naht seinem Tempel. Fördernd ist es, das große Wasser zu durchqueren.","Der Wind fährt über das Wasser: So opferten die alten Könige dem Herrn und errichteten Tempel.","Der Frühlingswind löst das Eis. Verhärtungen, Egoismus und Grenzen lösen sich. Was zerstreut war, wird durch etwas Größeres wieder verbunden: Musik, Ritual, gemeinsames Erleben.","Auflösung, Lösen, Weite, Spiritualität"],
+[60,"節","Die Beschränkung","Dsië","kan","dui","Gelingen. Bittere Beschränkung darf man nicht beharrlich betreiben.","Über dem See ist Wasser: So schafft der Edle Zahl und Maß und untersucht, was Tugend und rechter Wandel ist.","Ein See hat Ufer, sonst läuft er aus. Grenzen geben Form und damit Freiheit. Zu strenge Regeln werden aber selbst zum Problem. Das rechte Maß finden.","Grenzen, Maß, Struktur, Selbstdisziplin"],
+[61,"中孚","Innere Wahrheit","Dschung Fu","xun","dui","Schweine und Fische. Heil. Fördernd ist es, das große Wasser zu durchqueren.","Über dem See ist der Wind: So bespricht der Edle Strafsachen, um Hinrichtungen aufzuhalten.","In der Mitte zwei weiche Linien: ein leeres, offenes Herz. Echte Wahrhaftigkeit erreicht selbst die unzugänglichsten Wesen, wie Schweine und Fische. Vertrauen, Aufrichtigkeit, Resonanz.","Wahrhaftigkeit, Vertrauen, Offenheit, Herz"],
+[62,"小過","Des Kleinen Übergewicht","Siau Go","zhen","gen","Gelingen. Kleine Dinge kann man tun, große nicht. Der fliegende Vogel soll nicht nach oben streben, sondern unten bleiben.","Auf dem Berg ist der Donner: So legt der Edle im Benehmen Gewicht auf Ehrerbietung, in der Trauer auf Schmerz, bei Ausgaben auf Sparsamkeit.","Die Form ähnelt einem Vogel mit ausgebreiteten Flügeln. Zeit für kleine Schritte und Bescheidenheit, nicht für den hohen Flug. Sorgfalt im Detail trägt jetzt weiter als große Gesten.","Detail, Bescheidenheit, Vorsicht, Übergang"],
+[63,"既濟","Nach der Vollendung","Gi Dsi","kan","li","Gelingen im Kleinen. Fördernd ist Beharrlichkeit. Am Anfang Heil, am Ende Wirren.","Das Wasser ist über dem Feuer: So bedenkt der Edle das Unheil und wappnet sich im Voraus dagegen.","Jede Linie steht an ihrem richtigen Platz: vollkommene Ordnung. Doch gerade dann beginnt der Wandel von Neuem. Wachsam bleiben, wenn alles erreicht scheint.","Vollendung, Ordnung, Wachsamkeit, Übergang"],
+[64,"未濟","Vor der Vollendung","We Dsi","li","kan","Gelingen. Der kleine Fuchs hat den Fluss fast durchquert, da wird sein Schwanz nass. Nichts, was fördert.","Das Feuer ist über dem Wasser: So ist der Edle vorsichtig beim Unterscheiden der Dinge, damit jedes an seinen Ort kommt.","Das letzte Zeichen ist kein Ende, sondern ein Übergang: Keine Linie steht an ihrem Platz, alles ist noch offen. Die Zukunft liegt bevor. Das Buch endet bewusst mit dem Unvollendeten; der Kreislauf geht weiter.","Übergang, Offenheit, Zukunft, Hoffnung"]
+];
+const KEY="iging64";
+let st={stars:[],notes:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.stars))st={stars:s.stars,notes:s.notes||{}}}catch(e){}
+if(!st.stars.length&&!Object.keys(st.notes).length)st.stars=[1,37,23,24];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines=h=>[...T[h[5]].l,...T[h[4]].l];
+const svg=h=>{const L=lines(h);let r="";for(let i=0;i<6;i++){const y=(5-i)*12;r+=L[i]?`<rect x="0" y="${y}" width="60" height="7.5" fill="currentColor"/>`:`<rect x="0" y="${y}" width="26" height="7.5" fill="currentColor"/><rect x="34" y="${y}" width="26" height="7.5" fill="currentColor"/>`}return `<svg viewBox="0 0 60 67.5" aria-hidden="true">${r}</svg>`};
+const isOn=n=>st.stars.includes(n);
+const board=document.getElementById("board"),list=document.getElementById("list"),seq=document.getElementById("seq"),q=document.getElementById("q"),only=document.getElementById("only"),count=document.getElementById("count");
+board.innerHTML=H.map(h=>`<button class="cell" data-n="${h[0]}" title="${h[0]} ${esc(h[2])}">${svg(h)}<span>${h[0]}</span></button>`).join("");
+list.innerHTML=H.map(h=>{const u=T[h[4]],d=T[h[5]];return `<article class="hx" id="h${h[0]}" data-n="${h[0]}">
+<div class="glyph">${svg(h)}<div class="zh">${h[1]}</div><div class="tri">oben ${u.b}<br>unten ${d.b}</div></div>
+<div><div class="head"><span class="nr">${h[0]}</span><h2>${esc(h[2])}</h2></div>
+<p class="alt">${esc(h[3])} · ${u.n} über ${d.n}</p>
+<div class="cols"><div><h3>Kernaussage</h3><p>${esc(h[6])}</p></div><div><h3>Das Bild</h3><p>${esc(h[7])}</p></div></div>
+<p class="deut">${esc(h[8])}</p>
+<div class="tags">${h[9].split(", ").map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+<div class="tools"><button class="star" data-n="${h[0]}" aria-pressed="false">Markieren</button><textarea class="note" id="note${h[0]}" data-n="${h[0]}" rows="1" placeholder="Eigene Notiz zu ${h[0]}"></textarea></div>
+</div></article>`}).join("");
+list.querySelectorAll(".note").forEach(t=>{t.value=st.notes[t.dataset.n]||"";t.addEventListener("input",()=>{const v=t.value.trim();if(v)st.notes[t.dataset.n]=t.value;else delete st.notes[t.dataset.n];save()})});
+const render=()=>{
+  board.querySelectorAll(".cell").forEach(c=>c.classList.toggle("on",isOn(+c.dataset.n)));
+  list.querySelectorAll(".hx").forEach(a=>a.classList.toggle("on",isOn(+a.dataset.n)));
+  list.querySelectorAll(".star").forEach(b=>{const o=isOn(+b.dataset.n);b.setAttribute("aria-pressed",o);b.textContent=o?"Markiert":"Markieren"});
+  seq.innerHTML=st.stars.length?st.stars.map((n,i)=>(i?`<span aria-hidden="true" style="color:var(--soft);align-self:center">→</span>`:"")+`<a href="#h${n}">${svg(H[n-1])}${n}</a>`).join("")+`<button class="clear" id="clr">Auswahl leeren</button>`:"";
+  const c=document.getElementById("clr");if(c)c.onclick=()=>{st.stars=[];save();render()};
+  filter();
+};
+const filter=()=>{
+  const v=q.value.trim().toLowerCase();let k=0;
+  list.querySelectorAll(".hx").forEach(a=>{const h=H[a.dataset.n-1];const txt=(h.join(" ")+" "+T[h[4]].b+" "+T[h[5]].b+" "+(st.notes[h[0]]||"")).toLowerCase();const ok=(!v||(/^\d+$/.test(v)?String(h[0])===v:txt.includes(v)))&&(!only.checked||isOn(h[0]));a.hidden=!ok;if(ok)k++});
+  count.textContent=k===64?"64 Hexagramme":k+" von 64";
+  let e=document.getElementById("empty");if(!k){if(!e){e=document.createElement("p");e.id="empty";e.className="empty";e.textContent="Kein Hexagramm passt zu dieser Suche.";list.after(e)}}else if(e)e.remove();
+};
+const toggle=n=>{st.stars=isOn(n)?st.stars.filter(x=>x!==n):[...st.stars,n];save();render()};
+list.addEventListener("click",e=>{const b=e.target.closest(".star");if(b)toggle(+b.dataset.n)});
+board.addEventListener("click",e=>{const c=e.target.closest(".cell");if(!c)return;const n=+c.dataset.n;q.value="";only.checked=false;filter();document.getElementById("h"+n).scrollIntoView({behavior:"smooth",block:"start"});history.replaceState(null,"","#h"+n)});
+q.addEventListener("input",filter);only.addEventListener("change",filter);
+const go=()=>{const m=location.hash.match(/^#h(\d+)$/);if(m){const el=document.getElementById("h"+m[1]);if(el)el.scrollIntoView({block:"start"})}};
+window.addEventListener("hashchange",go);
+render();go();
+}
+</script>
+</body>
+</html>
